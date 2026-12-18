@@ -216,4 +216,24 @@ public class SurgicalAppointmentDaoTest extends BaseModuleWebContextSensitiveTes
 		surgicalAppointmentDao.save(appointment);
 		assertEquals(0, surgicalAppointmentDao.getHistory(appointment).size());
 	}
+	
+	@Test
+	public void shouldListOnlyRequestsWithoutABlockAsWaiting() throws Exception {
+		assertEquals(0, surgicalAppointmentDao.getWaitingList().size());
+		
+		SurgicalAppointment request = new SurgicalAppointment();
+		request.setPatient(Context.getPatientService().getPatient(2));
+		request.setStatus("REQUESTED");
+		surgicalAppointmentDao.save(request);
+		
+		SurgicalAppointment cancelled = new SurgicalAppointment();
+		cancelled.setPatient(Context.getPatientService().getPatient(2));
+		cancelled.setStatus("CANCELLED");
+		surgicalAppointmentDao.save(cancelled);
+		
+		List<SurgicalAppointment> waiting = surgicalAppointmentDao.getWaitingList();
+		assertEquals(1, waiting.size());
+		assertEquals(request.getUuid(), waiting.get(0).getUuid());
+		assertEquals(1, surgicalAppointmentDao.getHistory(request).size());
+	}
 }

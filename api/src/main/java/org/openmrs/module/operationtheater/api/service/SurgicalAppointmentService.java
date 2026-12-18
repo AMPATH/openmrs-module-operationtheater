@@ -37,4 +37,10 @@ public interface SurgicalAppointmentService extends OpenmrsService {
 	List<SurgicalAppointmentAudit> getHistory(SurgicalAppointment surgicalAppointment);
 	
 	void validateSurgicalAppointment(SurgicalAppointment surgicalAppointment);
+	
+	/**
+	 * Requests waiting for a block: appointments with none that are requested, not cancelled or voided, oldest first.
+	 */
+	@Authorized({ "View OT Schedules" })
+	List<SurgicalAppointment> getWaitingList();
 }

@@ -34,8 +34,16 @@ public class SurgicalAppointmentServiceImpl extends BaseOpenmrsService implement
 	@Transactional
 	public SurgicalAppointment save(SurgicalAppointment surgicalAppointment) {
 		validateSurgicalAppointment(surgicalAppointment);
-		validatePatientForConflictingSurgicalAppointment(surgicalAppointment);
+		if (surgicalAppointment.getSurgicalBlock() != null) {
+			validatePatientForConflictingSurgicalAppointment(surgicalAppointment);
+		}
 		return surgicalAppointmentDao.save(surgicalAppointment);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<SurgicalAppointment> getWaitingList() {
+		return surgicalAppointmentDao.getWaitingList();
 	}
 	
 	@Override
@@ -49,6 +57,10 @@ public class SurgicalAppointmentServiceImpl extends BaseOpenmrsService implement
 		if (!SurgicalAppointmentStatus.isAllowed(surgicalAppointment.getStatus())) {
 			throw new ValidationException("Status " + surgicalAppointment.getStatus() + " is not allowed. Use one of "
 			        + String.join(", ", SurgicalAppointmentStatus.ALLOWED));
+		}
+		if (surgicalAppointment.getSurgicalBlock() == null) {
+			validateRequest(surgicalAppointment);
+			return;
 		}
 		List<SurgicalAppointment> overlappingSurgicalAppointments = surgicalAppointmentDao
 		        .getOverlappingActualTimeEntriesForAppointment(surgicalAppointment);
@@ -74,6 +86,21 @@ public class SurgicalAppointmentServiceImpl extends BaseOpenmrsService implement
 	@Transactional
 	public SurgicalAppointmentAttribute getSurgicalAppointmentAttributeByUuid(String uuid) {
 		return surgicalAppointmentDao.getSurgicalAppointmentAttributeByUuid(uuid);
+	}
+	
+	/**
+	 * An appointment with no block is a request on the waiting list: it can only be requested or cancelled, and has no
+	 * actual times.
+	 */
+	private void validateRequest(SurgicalAppointment request) {
+		String status = request.getStatus();
+		if (status != null && !"REQUESTED".equalsIgnoreCase(status) && !"CANCELLED".equalsIgnoreCase(status)) {
+			throw new ValidationException("An appointment without a surgical block must be REQUESTED or CANCELLED, not "
+			        + status);
+		}
+		if (request.getActualStartDatetime() != null || request.getActualEndDatetime() != null) {
+			throw new ValidationException("An appointment without a surgical block can't have actual times");
+		}
 	}
 	
 	private void validatePatientForConflictingSurgicalAppointment(SurgicalAppointment surgicalAppointment) {

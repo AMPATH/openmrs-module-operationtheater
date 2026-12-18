@@ -227,4 +227,59 @@ public class SurgicalAppointmentResourceIntegrationTest extends MainResourceCont
 		assertNotNull(entry.get("user"));
 		assertNotNull(entry.get("date"));
 	}
+
+	private SimpleObject postRequestWithoutBlock(String status) throws Exception {
+		String json = "{\"patient\": {\"id\": 2}, \"status\": \"" + status + "\", \"notes\": \"needs ICU after\""
+				+ ", \"surgicalAppointmentAttributes\": [{\"value\": \"Thyroidectomy\", \"surgicalAppointmentAttributeType\": {\"id\": 1}}] }";
+		return deserialize(handle(newPostRequest(getURI(), new ObjectMapper().readValue(json, SimpleObject.class))));
+	}
+
+	private List<Object> waitingList() throws Exception {
+		MockHttpServletRequest request = request(RequestMethod.GET, getURI());
+		request.setParameter("waitingList", "true");
+		request.setParameter("v", "custom:(uuid,status,dateCreated,patient:(uuid),surgicalBlock:(uuid))");
+		return (List<Object>) deserialize(handle(request)).get("results");
+	}
+
+	@Test
+	public void shouldSaveARequestWithoutABlockAndListItAsWaiting() throws Exception {
+		SimpleObject request = postRequestWithoutBlock("REQUESTED");
+		assertEquals("REQUESTED", request.get("status"));
+
+		List<Object> waiting = waitingList();
+		assertEquals(1, waiting.size());
+		LinkedHashMap<String, Object> entry = (LinkedHashMap<String, Object>) waiting.get(0);
+		assertEquals(request.get("uuid"), entry.get("uuid"));
+		assertNotNull(entry.get("dateCreated"));
+		assertEquals(null, entry.get("surgicalBlock"));
+	}
+
+	@Test
+	public void shouldRefuseAScheduledAppointmentWithoutABlock() throws Exception {
+		exception.expect(org.openmrs.module.operationtheater.exception.ValidationException.class);
+		exception.expectMessage("must be REQUESTED or CANCELLED");
+		postRequestWithoutBlock("SCHEDULED");
+	}
+
+	@Test
+	public void shouldTakeARequestOffTheWaitingListWhenPlacedInABlock() throws Exception {
+		String uuid = (String) postRequestWithoutBlock("REQUESTED").get("uuid");
+		String json = "{\"surgicalBlock\": {\"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"}, \"status\": \"SCHEDULED\", \"sortWeight\": 3}";
+		handle(newPostRequest(getURI() + "/" + uuid, new ObjectMapper().readValue(json, SimpleObject.class)));
+
+		assertEquals(0, waitingList().size());
+		MockHttpServletRequest request = request(RequestMethod.GET, getURI() + "/" + uuid);
+		request.setParameter("v", "custom:(uuid,history)");
+		List<Object> history = (List<Object>) deserialize(handle(request)).get("history");
+		LinkedHashMap<String, Object> placed = (LinkedHashMap<String, Object>) history.get(history.size() - 1);
+		assertEquals("STATUS_CHANGED", placed.get("action"));
+		assertEquals(true, ((String) placed.get("changes")).contains("surgicalBlock: - -> 5580cddd-c290-66c8-8d3a-96dc33d109f1"));
+	}
+
+	@Test
+	public void shouldDropACancelledRequestFromTheWaitingList() throws Exception {
+		String uuid = (String) postRequestWithoutBlock("REQUESTED").get("uuid");
+		handle(newPostRequest(getURI() + "/" + uuid, new ObjectMapper().readValue("{\"status\": \"CANCELLED\"}", SimpleObject.class)));
+		assertEquals(0, waitingList().size());
+	}
 }

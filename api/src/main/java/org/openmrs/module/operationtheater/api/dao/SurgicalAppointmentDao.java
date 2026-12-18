@@ -56,7 +56,7 @@ public class SurgicalAppointmentDao {
 		try {
 			return (Object[]) session
 			        .createQuery("select a.status, b.uuid, a.actualStartDatetime, a.actualEndDatetime, a.notes, "
-			                + "a.sortWeight, a.voided from SurgicalAppointment a join a.surgicalBlock b where a.id = :id")
+			                + "a.sortWeight, a.voided from SurgicalAppointment a left join a.surgicalBlock b where a.id = :id")
 			        .setParameter("id", id).uniqueResult();
 		}
 		finally {
@@ -171,6 +171,19 @@ public class SurgicalAppointmentDao {
 		}
 		criteria.addOrder(Order.asc("surgicalBlock.startDatetime"));
 		criteria.addOrder(Order.asc("surgicalAppointment.sortWeight"));
+		return criteria.list();
+	}
+	
+	/** Appointments with no block that are requested (or have no status), not voided, oldest first. */
+	public List<SurgicalAppointment> getWaitingList() {
+		Criteria criteria = sessionFactory.getCurrentSession().createCriteria(SurgicalAppointment.class,
+		    "surgicalAppointment");
+		criteria.add(Restrictions.isNull("surgicalAppointment.surgicalBlock"));
+		criteria.add(Restrictions.eq("surgicalAppointment.voided", false));
+		criteria.add(Restrictions.or(Restrictions.isNull("surgicalAppointment.status"),
+		    Restrictions.eq("surgicalAppointment.status", "REQUESTED").ignoreCase()));
+		criteria.addOrder(Order.asc("surgicalAppointment.dateCreated"));
+		criteria.addOrder(Order.asc("surgicalAppointment.id"));
 		return criteria.list();
 	}
 	

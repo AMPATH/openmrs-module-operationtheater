@@ -155,7 +155,8 @@ public class SurgicalAppointmentResource extends DataDelegatingCrudResource<Surg
 		delegatingResourceDescription.addProperty("id");
 		delegatingResourceDescription.addProperty("uuid");
 		delegatingResourceDescription.addRequiredProperty("patient");
-		delegatingResourceDescription.addRequiredProperty("surgicalBlock");
+		// Optional: a request on the waiting list has no block until it is placed.
+		delegatingResourceDescription.addProperty("surgicalBlock");
 		delegatingResourceDescription.addProperty("actualStartDatetime");
 		delegatingResourceDescription.addProperty("actualEndDatetime");
 		delegatingResourceDescription.addProperty("status");
