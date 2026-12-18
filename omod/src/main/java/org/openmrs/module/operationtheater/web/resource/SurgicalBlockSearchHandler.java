@@ -21,23 +21,23 @@ import java.util.List;
 
 @Component
 public class SurgicalBlockSearchHandler implements SearchHandler {
-	
+
 	@Autowired
 	@Qualifier("surgicalBlockService")
 	SurgicalBlockService surgicalBlockService;
-	
+
 	private final SearchConfig searchConfig = new SearchConfig("surgicalBlocksInDateRange",
-	        RestConstants.VERSION_1 + "/surgicalBlock", Arrays.asList("1.10.*  - 9.*"),
-	        new SearchQuery.Builder(
-	                "Allows you to find surgical blocks which fall between the startDatetime and endDatetime")
-	                        .withRequiredParameters("startDatetime", "endDatetime")
+			RestConstants.VERSION_1 + "/surgicalBlock", Arrays.asList("1.10.*  - 9.*"),
+			new SearchQuery.Builder(
+					"Allows you to find surgical blocks which fall between the startDatetime and endDatetime")
+							.withRequiredParameters("startDatetime", "endDatetime")
 							.withOptionalParameters("includeVoided", "activeBlocks").build());
 
 	@Override
 	public SearchConfig getSearchConfig() {
 		return searchConfig;
 	}
-	
+
 	@Override
 	public PageableResult search(RequestContext requestContext) throws ResponseException {
 		String startDatetime = requestContext.getRequest().getParameter("startDatetime");
@@ -51,12 +51,12 @@ public class SurgicalBlockSearchHandler implements SearchHandler {
 		List<SurgicalBlock> results = null;
 		try {
 			results = surgicalBlockService.getSurgicalBlocksBetweenStartDatetimeAndEndDatetime(
-			    simpleDateFormat.parse(startDatetime), simpleDateFormat.parse(endDatetime), includeVoided, activeBlocks);
-		}
-		catch (ParseException e) {
+					simpleDateFormat.parse(startDatetime), simpleDateFormat.parse(endDatetime), includeVoided,
+					activeBlocks);
+		} catch (ParseException e) {
 			e.printStackTrace();
 		}
-		
+
 		return new AlreadyPaged<>(requestContext, results, false);
 	}
 }

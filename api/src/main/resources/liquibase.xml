@@ -426,4 +426,15 @@
             <column name="surgical_appointment_id"/>
         </createIndex>
     </changeSet>
+
+    <changeSet id="operationtheater-202612181400" author="AMPATH">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="surgical_appointment" columnName="surgical_block_id"/>
+        </preConditions>
+        <comment>A surgery request waits for a block: its appointment has none until it is placed</comment>
+        <dropNotNullConstraint tableName="surgical_appointment" columnName="surgical_block_id" columnDataType="int"/>
+        <createIndex tableName="surgical_appointment" indexName="surgical_appointment_status_idx">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>
