@@ -32,32 +32,35 @@ import java.util.Date;
 import java.util.Set;
 
 @Resource(name = RestConstants.VERSION_1
-        + "/surgicalBlock", supportedClass = SurgicalBlock.class, supportedOpenmrsVersions = { "2.0.* - 9.*" })
+		+ "/surgicalBlock", supportedClass = SurgicalBlock.class, supportedOpenmrsVersions = {"2.0.* - 9.*"})
 public class SurgicalBlockResource extends DataDelegatingCrudResource<SurgicalBlock> {
-	
+
 	@Override
 	public SurgicalBlock getByUniqueId(String surgicalBlockUuid) {
-		SurgicalBlockService surgicalBlockService = (SurgicalBlockService) Context.getService(SurgicalBlockService.class);
+		SurgicalBlockService surgicalBlockService = (SurgicalBlockService) Context
+				.getService(SurgicalBlockService.class);
 		return (SurgicalBlock) surgicalBlockService.getSurgicalBlockWithAppointments(surgicalBlockUuid);
 	}
-	
+
 	@Override
-	protected void delete(SurgicalBlock surgicalBlock, String s, RequestContext requestContext) throws ResponseException {
+	protected void delete(SurgicalBlock surgicalBlock, String s, RequestContext requestContext)
+			throws ResponseException {
 		throw new ResourceDoesNotSupportOperationException("Delete not supported on SurgicalBlock resource");
 	}
-	
+
 	@Override
 	public SurgicalBlock newDelegate() {
 		return new SurgicalBlock();
 	}
-	
+
 	@Override
 	public SurgicalBlock save(SurgicalBlock surgicalBlock) {
 		return Context.getService(SurgicalBlockService.class).save(surgicalBlock);
 	}
-	
+
 	@Override
-	public Object update(String uuid, SimpleObject propertiesToUpdate, RequestContext context) throws ResponseException {
+	public Object update(String uuid, SimpleObject propertiesToUpdate, RequestContext context)
+			throws ResponseException {
 		SurgicalBlock savedSurgicalBlock = this.getByUniqueId(uuid);
 		SurgicalBlock cloneOfSurgicalBlock = new SurgicalBlock(savedSurgicalBlock);
 		this.setConvertedProperties(cloneOfSurgicalBlock, propertiesToUpdate, this.getUpdatableProperties(), false);
@@ -67,12 +70,12 @@ public class SurgicalBlockResource extends DataDelegatingCrudResource<SurgicalBl
 		savedSurgicalBlock = this.save(savedSurgicalBlock);
 		return ConversionUtil.convertToRepresentation(savedSurgicalBlock, Representation.DEFAULT);
 	}
-	
+
 	@Override
 	public void purge(SurgicalBlock surgicalBlock, RequestContext requestContext) throws ResponseException {
 		throw new ResourceDoesNotSupportOperationException("Purge not supported on SurgicalBlock resource");
 	}
-	
+
 	@Override
 	public DelegatingResourceDescription getRepresentationDescription(Representation representation) {
 		if ((representation instanceof DefaultRepresentation) || (representation instanceof RefRepresentation)) {
@@ -147,24 +150,24 @@ public class SurgicalBlockResource extends DataDelegatingCrudResource<SurgicalBl
 				.property("voided", new StringProperty()).property("voidedReason", new IntegerProperty())
 				.property("surgicalAppointments", new StringProperty());
 	}
-	
+
 	@PropertyGetter("surgicalAppointments")
 	public static Set<SurgicalAppointment> getSurgicalAppointments(SurgicalBlock surgicalBlock) {
 		return surgicalBlock.getSurgicalAppointments();
 	}
-	
+
 	@PropertySetter("surgicalAppointments")
 	public static void setSurgicalAppointments(SurgicalBlock instance, Set<SurgicalAppointment> surgicalAppointments) {
 		for (SurgicalAppointment surgicalAppointment : surgicalAppointments) {
 			surgicalAppointment.setSurgicalBlock(instance);
 			for (SurgicalAppointmentAttribute surgicalAppointmentAttribute : surgicalAppointment
-			        .getSurgicalAppointmentAttributes()) {
+					.getSurgicalAppointmentAttributes()) {
 				surgicalAppointmentAttribute.setSurgicalAppointment(surgicalAppointment);
 			}
 		}
 		instance.setSurgicalAppointments(surgicalAppointments);
 	}
-	
+
 	@PropertySetter("voided")
 	public static void setVoided(SurgicalBlock instance, Boolean voided) {
 		instance.setVoided(voided);

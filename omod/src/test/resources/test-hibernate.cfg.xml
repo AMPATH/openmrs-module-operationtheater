@@ -9,6 +9,7 @@
         <mapping resource="SurgicalAppointment.hbm.xml"/>
         <mapping resource="SurgicalAppointmentAttributeType.hbm.xml"/>
         <mapping resource="SurgicalAppointmentAttribute.hbm.xml"/>
+        <mapping resource="SurgicalAppointmentAudit.hbm.xml"/>
         <mapping resource="Bed.hbm.xml"/>
         <mapping resource="BedTag.hbm.xml"/>
         <mapping resource="BedTagMap.hbm.xml"/>

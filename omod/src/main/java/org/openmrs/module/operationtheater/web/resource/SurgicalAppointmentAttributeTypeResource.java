@@ -20,49 +20,52 @@ import org.openmrs.module.webservices.rest.web.response.ResponseException;
 import java.util.List;
 
 @Resource(name = RestConstants.VERSION_1
-        + "/surgicalAppointmentAttributeType", supportedClass = SurgicalAppointmentAttributeType.class, supportedOpenmrsVersions = { "2.0.* - 9.*" })
-public class SurgicalAppointmentAttributeTypeResource extends MetadataDelegatingCrudResource<SurgicalAppointmentAttributeType> {
-	
+		+ "/surgicalAppointmentAttributeType", supportedClass = SurgicalAppointmentAttributeType.class, supportedOpenmrsVersions = {
+				"2.0.* - 9.*"})
+public class SurgicalAppointmentAttributeTypeResource
+		extends
+			MetadataDelegatingCrudResource<SurgicalAppointmentAttributeType> {
+
 	@Override
 	protected PageableResult doGetAll(RequestContext context) throws ResponseException {
 		SurgicalAppointmentAttributeTypeService surgicalAppointmentAttributeTypeService = (SurgicalAppointmentAttributeTypeService) Context
-		        .getService(SurgicalAppointmentAttributeTypeService.class);
+				.getService(SurgicalAppointmentAttributeTypeService.class);
 		List<SurgicalAppointmentAttributeType> attributeTypes = surgicalAppointmentAttributeTypeService
-		        .getAllAttributeTypes();
+				.getAllAttributeTypes();
 		return new AlreadyPaged<SurgicalAppointmentAttributeType>(context, attributeTypes, false);
 	}
-	
+
 	@Override
 	public SurgicalAppointmentAttributeType getByUniqueId(String uuid) {
 		return Context.getService(SurgicalAppointmentAttributeTypeService.class)
-		        .getSurgicalAppointmentAttributeTypeByUuid(uuid);
+				.getSurgicalAppointmentAttributeTypeByUuid(uuid);
 	}
-	
+
 	@Override
 	public void delete(SurgicalAppointmentAttributeType surgicalAppointmentAttributeType, String s,
-	        RequestContext requestContext) throws ResponseException {
+			RequestContext requestContext) throws ResponseException {
 		throw new ResourceDoesNotSupportOperationException(
-		        "Delete not supported on SurgicalAppointmentAttributeType resource");
+				"Delete not supported on SurgicalAppointmentAttributeType resource");
 	}
-	
+
 	@Override
 	public SurgicalAppointmentAttributeType newDelegate() {
 		return new SurgicalAppointmentAttributeType();
 	}
-	
+
 	@Override
 	public SurgicalAppointmentAttributeType save(SurgicalAppointmentAttributeType surgicalAppointmentAttributeType) {
 		throw new ResourceDoesNotSupportOperationException(
-		        "Save not supported on SurgicalAppointmentAttributeType resource");
+				"Save not supported on SurgicalAppointmentAttributeType resource");
 	}
-	
+
 	@Override
 	public void purge(SurgicalAppointmentAttributeType surgicalAppointmentAttributeType, RequestContext requestContext)
-	        throws ResponseException {
+			throws ResponseException {
 		throw new ResourceDoesNotSupportOperationException(
-		        "Purge not supported on SurgicalAppointmentAttributeType resource");
+				"Purge not supported on SurgicalAppointmentAttributeType resource");
 	}
-	
+
 	@Override
 	public DelegatingResourceDescription getRepresentationDescription(Representation representation) {
 		if ((representation instanceof DefaultRepresentation) || (representation instanceof RefRepresentation)) {

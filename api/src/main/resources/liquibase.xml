@@ -481,4 +481,53 @@
         </sql>
     </changeSet>
 
+    <changeSet id="operationtheater-202612181200" author="AMPATH">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="surgical_appointment_audit"/>
+            </not>
+        </preConditions>
+        <comment>The change history of surgical appointments</comment>
+        <createTable tableName="surgical_appointment_audit">
+            <column name="surgical_appointment_audit_id" type="int" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="uuid" type="char(38)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="surgical_appointment_id" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="action" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changes" type="varchar(1024)"/>
+            <column name="creator" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_created" type="datetime">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint constraintName="surgical_appointment_audit_appointment_fk"
+                                 baseTableName="surgical_appointment_audit" baseColumnNames="surgical_appointment_id"
+                                 referencedTableName="surgical_appointment" referencedColumnNames="surgical_appointment_id"/>
+        <addForeignKeyConstraint constraintName="surgical_appointment_audit_creator_fk"
+                                 baseTableName="surgical_appointment_audit" baseColumnNames="creator"
+                                 referencedTableName="users" referencedColumnNames="user_id"/>
+        <createIndex tableName="surgical_appointment_audit" indexName="surgical_appointment_audit_appointment_idx">
+            <column name="surgical_appointment_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="operationtheater-202612181400" author="AMPATH">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="surgical_appointment" columnName="surgical_block_id"/>
+        </preConditions>
+        <comment>A surgery request waits for a block: its appointment has none until it is placed</comment>
+        <dropNotNullConstraint tableName="surgical_appointment" columnName="surgical_block_id" columnDataType="int"/>
+        <createIndex tableName="surgical_appointment" indexName="surgical_appointment_status_idx">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>

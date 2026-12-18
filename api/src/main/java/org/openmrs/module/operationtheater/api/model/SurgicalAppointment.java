@@ -30,6 +30,20 @@ public class SurgicalAppointment extends BaseOpenmrsData {
 	
 	private Order order;
 	
+	/**
+	 * The audited values before this change, taken before any are set; not stored. See
+	 * SurgicalAppointmentAudit.
+	 */
+	private transient Object[] valuesBeforeChange;
+	
+	public Object[] getValuesBeforeChange() {
+		return valuesBeforeChange;
+	}
+	
+	public void setValuesBeforeChange(Object[] valuesBeforeChange) {
+		this.valuesBeforeChange = valuesBeforeChange;
+	}
+	
 	public SurgicalAppointment() {
 	}
 	
