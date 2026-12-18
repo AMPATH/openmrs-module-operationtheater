@@ -22,36 +22,42 @@ import org.openmrs.module.webservices.rest.web.resource.impl.NeedsPaging;
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
-@SubResource(parent = SurgicalAppointmentResource.class, path = "attribute", supportedClass = SurgicalAppointmentAttribute.class, supportedOpenmrsVersions = { "2.0.* - 9.*" })
-public class SurgicalAppointmentAttributeResource extends DelegatingSubResource<SurgicalAppointmentAttribute, SurgicalAppointment, SurgicalAppointmentResource> {
-	
+@SubResource(parent = SurgicalAppointmentResource.class, path = "attribute", supportedClass = SurgicalAppointmentAttribute.class, supportedOpenmrsVersions = {
+		"2.0.* - 9.*"})
+public class SurgicalAppointmentAttributeResource
+		extends
+			DelegatingSubResource<SurgicalAppointmentAttribute, SurgicalAppointment, SurgicalAppointmentResource> {
+
 	@Override
 	public SurgicalAppointmentAttribute getByUniqueId(String uuid) {
 		return Context.getService(SurgicalAppointmentService.class).getSurgicalAppointmentAttributeByUuid(uuid);
 	}
-	
+
 	@Override
-	protected void delete(SurgicalAppointmentAttribute surgicalAppointmentAttribute, String s, RequestContext requestContext)
-	        throws ResponseException {
-		throw new ResourceDoesNotSupportOperationException("Delete not supported on SurgicalAppointmentAttribute resource");
+	protected void delete(SurgicalAppointmentAttribute surgicalAppointmentAttribute, String s,
+			RequestContext requestContext) throws ResponseException {
+		throw new ResourceDoesNotSupportOperationException(
+				"Delete not supported on SurgicalAppointmentAttribute resource");
 	}
-	
+
 	@Override
 	public SurgicalAppointmentAttribute newDelegate() {
 		return new SurgicalAppointmentAttribute();
 	}
-	
+
 	@Override
 	public SurgicalAppointmentAttribute save(SurgicalAppointmentAttribute surgicalAppointmentAttribute) {
-		throw new ResourceDoesNotSupportOperationException("Purge not supported on SurgicalAppointmentAttribute resource");
+		throw new ResourceDoesNotSupportOperationException(
+				"Purge not supported on SurgicalAppointmentAttribute resource");
 	}
-	
+
 	@Override
 	public void purge(SurgicalAppointmentAttribute surgicalAppointmentAttribute, RequestContext requestContext)
-	        throws ResponseException {
-		throw new ResourceDoesNotSupportOperationException("Purge not supported on SurgicalAppointmentAttribute resource");
+			throws ResponseException {
+		throw new ResourceDoesNotSupportOperationException(
+				"Purge not supported on SurgicalAppointmentAttribute resource");
 	}
-	
+
 	@Override
 	public DelegatingResourceDescription getRepresentationDescription(Representation representation) {
 		if ((representation instanceof DefaultRepresentation) || (representation instanceof RefRepresentation)) {
@@ -88,7 +94,7 @@ public class SurgicalAppointmentAttributeResource extends DelegatingSubResource<
 		}
 		return modelImpl;
 	}
-	
+
 	@Override
 	public DelegatingResourceDescription getCreatableProperties() {
 		DelegatingResourceDescription delegatingResourceDescription = new DelegatingResourceDescription();
@@ -102,22 +108,23 @@ public class SurgicalAppointmentAttributeResource extends DelegatingSubResource<
 	@Override
 	public Model getCREATEModel(Representation rep) {
 		return new ModelImpl().property("id", new IntegerProperty()).property("uuid", new UUIDProperty())
-				.property("value", new StringProperty()).property("surgicalAppointmentAttributeType", new StringProperty());
+				.property("value", new StringProperty())
+				.property("surgicalAppointmentAttributeType", new StringProperty());
 	}
 
 	@Override
 	public SurgicalAppointment getParent(SurgicalAppointmentAttribute instance) {
 		return instance.getSurgicalAppointment();
 	}
-	
+
 	@Override
 	public void setParent(SurgicalAppointmentAttribute instance, SurgicalAppointment surgicalAppointment) {
 		instance.setSurgicalAppointment(surgicalAppointment);
 	}
-	
+
 	@Override
 	public PageableResult doGetAll(SurgicalAppointment surgicalAppointment, RequestContext requestContext)
-	        throws ResponseException {
+			throws ResponseException {
 		return new NeedsPaging<SurgicalAppointmentAttribute>(surgicalAppointment.getActiveAttributes(), requestContext);
 	}
 }
