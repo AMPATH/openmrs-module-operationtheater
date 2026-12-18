@@ -9,6 +9,7 @@ import org.openmrs.Provider;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointment;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAttribute;
+import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAudit;
 import org.openmrs.module.operationtheater.api.model.SurgicalBlock;
 import org.openmrs.web.test.BaseModuleWebContextSensitiveTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -175,5 +176,44 @@ public class SurgicalAppointmentDaoTest extends BaseModuleWebContextSensitiveTes
 	public void shouldGetNoAppointmentsForAPatientWithoutAny() throws Exception {
 		Patient other = Context.getPatientService().getPatient(2);
 		assertEquals(0, surgicalAppointmentDao.getSurgicalAppointmentsForPatient(other, null, null).size());
+	}
+	
+	@Test
+	public void shouldRecordTheCreationOfAnAppointment() throws Exception {
+		SurgicalAppointment appointment = new SurgicalAppointment();
+		appointment.setPatient(Context.getPatientService().getPatient(1));
+		appointment.setSurgicalBlock(
+		    surgicalAppointmentDao.getSurgicalAppointmentByUuid("5580cddd-1111-66c8-8d3a-96dc33d109f1").getSurgicalBlock());
+		appointment.setStatus("SCHEDULED");
+		surgicalAppointmentDao.save(appointment);
+		
+		List<SurgicalAppointmentAudit> history = surgicalAppointmentDao.getHistory(appointment);
+		assertEquals(1, history.size());
+		assertEquals("CREATED", history.get(0).getAction());
+		assertEquals("status: SCHEDULED\nsurgicalBlock: 5580cddd-c290-66c8-8d3a-96dc33d109f1", history.get(0).getChanges());
+		assertNotNull(history.get(0).getCreator());
+	}
+	
+	@Test
+	public void shouldRecordWhatChangedWithTheOldAndNewValues() throws Exception {
+		SurgicalAppointment appointment = surgicalAppointmentDao
+		        .getSurgicalAppointmentByUuid("5580cddd-1111-66c8-8d3a-96dc33d109f1");
+		appointment.setStatus("CANCELLED");
+		appointment.setNotes("patient unfit");
+		surgicalAppointmentDao.save(appointment);
+		
+		List<SurgicalAppointmentAudit> history = surgicalAppointmentDao.getHistory(appointment);
+		assertEquals(1, history.size());
+		assertEquals("CANCELLED", history.get(0).getAction());
+		assertEquals("status: Completed -> CANCELLED\nnotes: need more assistants -> patient unfit",
+		    history.get(0).getChanges());
+	}
+	
+	@Test
+	public void shouldRecordNothingWhenNothingAuditedChanged() throws Exception {
+		SurgicalAppointment appointment = surgicalAppointmentDao
+		        .getSurgicalAppointmentByUuid("5580cddd-1111-66c8-8d3a-96dc33d109f1");
+		surgicalAppointmentDao.save(appointment);
+		assertEquals(0, surgicalAppointmentDao.getHistory(appointment).size());
 	}
 }

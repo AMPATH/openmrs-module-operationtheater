@@ -5,6 +5,7 @@ import org.openmrs.annotation.Authorized;
 import org.openmrs.api.OpenmrsService;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointment;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAttribute;
+import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAudit;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
@@ -28,6 +29,12 @@ public interface SurgicalAppointmentService extends OpenmrsService {
 	
 	@Authorized({ "View OT Schedules" })
 	SurgicalAppointmentAttribute getSurgicalAppointmentAttributeByUuid(String uuid);
+	
+	/**
+	 * Who created, moved, changed or cancelled the appointment, and when: oldest first.
+	 */
+	@Authorized({ "View OT Schedules" })
+	List<SurgicalAppointmentAudit> getHistory(SurgicalAppointment surgicalAppointment);
 	
 	void validateSurgicalAppointment(SurgicalAppointment surgicalAppointment);
 }

@@ -200,4 +200,31 @@ public class SurgicalAppointmentResourceIntegrationTest extends MainResourceCont
 		request.setParameter("patient", "no-such-patient");
 		assertEquals(0, ((List<Object>) deserialize(handle(request)).get("results")).size());
 	}
+
+	@Test
+	public void shouldRefuseAStatusThatIsNotAllowed() throws Exception {
+		String json = "{\"patient\": {\"id\": 1}, \"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"},"
+				+ " \"status\": \"DONE\", \"sortWeight\": 0}";
+		SimpleObject post = new ObjectMapper().readValue(json, SimpleObject.class);
+		exception.expect(org.openmrs.module.operationtheater.exception.ValidationException.class);
+		exception.expectMessage("Status DONE is not allowed");
+		handle(newPostRequest(getURI(), post));
+	}
+
+	@Test
+	public void shouldShowTheChangeHistoryOnRequest() throws Exception {
+		SimpleObject post = new ObjectMapper().readValue("{\"status\": \"POSTPONED\"}", SimpleObject.class);
+		handle(newPostRequest(getURI() + "/" + getUuid(), post));
+
+		MockHttpServletRequest request = request(RequestMethod.GET, getURI() + "/" + getUuid());
+		request.setParameter("v", "custom:(uuid,history)");
+		List<Object> history = (List<Object>) deserialize(handle(request)).get("history");
+
+		assertEquals(1, history.size());
+		LinkedHashMap<String, Object> entry = (LinkedHashMap<String, Object>) history.get(0);
+		assertEquals("STATUS_CHANGED", entry.get("action"));
+		assertEquals("status: Completed -> POSTPONED", entry.get("changes"));
+		assertNotNull(entry.get("user"));
+		assertNotNull(entry.get("date"));
+	}
 }

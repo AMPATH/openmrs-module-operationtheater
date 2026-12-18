@@ -14,6 +14,7 @@ import org.openmrs.api.context.Context;
 import org.openmrs.module.bedmanagement.BedDetails;
 import org.openmrs.module.bedmanagement.service.BedManagementService;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointment;
+import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAudit;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAttribute;
 import org.openmrs.module.operationtheater.api.service.SurgicalAppointmentService;
 import org.openmrs.module.webservices.rest.SimpleObject;
@@ -70,6 +71,8 @@ public class SurgicalAppointmentResource extends DataDelegatingCrudResource<Surg
 	@Override
 	public Object update(String uuid, SimpleObject propertiesToUpdate, RequestContext context) throws ResponseException {
 		SurgicalAppointment surgicalAppointment = this.getByUniqueId(uuid);
+		// For the change history: validation below flushes the session, after which the stored values are the new ones.
+		surgicalAppointment.setValuesBeforeChange(SurgicalAppointmentAudit.auditedValues(surgicalAppointment));
 		SurgicalAppointment cloneOfSurgicalAppointment = new SurgicalAppointment(surgicalAppointment);
 		this.setConvertedProperties(cloneOfSurgicalAppointment, propertiesToUpdate, this.getUpdatableProperties(), false);
 		Context.getService(SurgicalAppointmentService.class).validateSurgicalAppointment(cloneOfSurgicalAppointment);
@@ -185,6 +188,27 @@ public class SurgicalAppointmentResource extends DataDelegatingCrudResource<Surg
 			return null;
 		}
 		return bedDetails.getBedNumber();
+	}
+	
+	/**
+	 * The appointment's change history, oldest first. Not in the default or full
+	 * representation, so block lists don't load it: ask for it with
+	 * v=custom:(uuid,history).
+	 */
+	@PropertyGetter("history")
+	public static List<SimpleObject> getHistory(SurgicalAppointment surgicalAppointment) {
+		List<SimpleObject> history = new ArrayList<SimpleObject>();
+		for (SurgicalAppointmentAudit audit : Context.getService(SurgicalAppointmentService.class)
+				.getHistory(surgicalAppointment)) {
+			SimpleObject entry = new SimpleObject();
+			entry.add("uuid", audit.getUuid());
+			entry.add("action", audit.getAction());
+			entry.add("changes", audit.getChanges());
+			entry.add("date", ConversionUtil.convertToRepresentation(audit.getDateCreated(), Representation.DEFAULT));
+			entry.add("user", audit.getCreator() == null ? null : audit.getCreator().getDisplayString());
+			history.add(entry);
+		}
+		return history;
 	}
 	
 	@PropertyGetter("bedLocation")

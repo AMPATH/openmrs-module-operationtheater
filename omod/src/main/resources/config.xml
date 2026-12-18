@@ -39,6 +39,7 @@
 		SurgicalBlock.hbm.xml
 		SurgicalAppointmentAttribute.hbm.xml
 		SurgicalAppointmentAttributeType.hbm.xml
+		SurgicalAppointmentAudit.hbm.xml
 	</mappingFiles>
 
 	<messages>

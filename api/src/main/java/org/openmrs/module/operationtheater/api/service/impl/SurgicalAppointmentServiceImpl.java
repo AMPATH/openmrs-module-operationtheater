@@ -6,6 +6,8 @@ import org.openmrs.module.operationtheater.api.dao.SurgicalAppointmentDao;
 import org.openmrs.module.operationtheater.api.dao.SurgicalBlockDAO;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointment;
 import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAttribute;
+import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentAudit;
+import org.openmrs.module.operationtheater.api.model.SurgicalAppointmentStatus;
 import org.openmrs.module.operationtheater.api.model.SurgicalBlock;
 import org.openmrs.module.operationtheater.api.service.SurgicalAppointmentService;
 import org.openmrs.module.operationtheater.exception.ValidationException;
@@ -37,7 +39,17 @@ public class SurgicalAppointmentServiceImpl extends BaseOpenmrsService implement
 	}
 	
 	@Override
+	@Transactional(readOnly = true)
+	public List<SurgicalAppointmentAudit> getHistory(SurgicalAppointment surgicalAppointment) {
+		return surgicalAppointmentDao.getHistory(surgicalAppointment);
+	}
+	
+	@Override
 	public void validateSurgicalAppointment(SurgicalAppointment surgicalAppointment) {
+		if (!SurgicalAppointmentStatus.isAllowed(surgicalAppointment.getStatus())) {
+			throw new ValidationException("Status " + surgicalAppointment.getStatus() + " is not allowed. Use one of "
+			        + String.join(", ", SurgicalAppointmentStatus.ALLOWED));
+		}
 		List<SurgicalAppointment> overlappingSurgicalAppointments = surgicalAppointmentDao
 		        .getOverlappingActualTimeEntriesForAppointment(surgicalAppointment);
 		if (overlappingSurgicalAppointments.size() > 0) {
