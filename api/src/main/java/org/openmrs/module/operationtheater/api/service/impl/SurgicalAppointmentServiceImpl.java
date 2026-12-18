@@ -1,5 +1,6 @@
 package org.openmrs.module.operationtheater.api.service.impl;
 
+import org.openmrs.Patient;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.operationtheater.api.dao.SurgicalAppointmentDao;
 import org.openmrs.module.operationtheater.api.dao.SurgicalBlockDAO;
@@ -10,6 +11,7 @@ import org.openmrs.module.operationtheater.api.service.SurgicalAppointmentServic
 import org.openmrs.module.operationtheater.exception.ValidationException;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.List;
 
 public class SurgicalAppointmentServiceImpl extends BaseOpenmrsService implements SurgicalAppointmentService {
@@ -48,6 +50,12 @@ public class SurgicalAppointmentServiceImpl extends BaseOpenmrsService implement
 	@Transactional
 	public SurgicalAppointment getSurgicalAppointmentByUuid(String uuid) {
 		return surgicalAppointmentDao.getSurgicalAppointmentByUuid(uuid);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<SurgicalAppointment> getSurgicalAppointmentsForPatient(Patient patient, Date from, Date to) {
+		return surgicalAppointmentDao.getSurgicalAppointmentsForPatient(patient, from, to);
 	}
 	
 	@Override

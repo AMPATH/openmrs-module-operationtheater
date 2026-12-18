@@ -154,4 +154,26 @@ public class SurgicalAppointmentDaoTest extends BaseModuleWebContextSensitiveTes
 		assertEquals(surgicalAppointmentAttribute.getSurgicalAppointmentAttributeType().getName(), "Procedure");
 		assertEquals(surgicalAppointmentAttribute.getValue(), "Surgery on left hand");
 	}
+	
+	@Test
+	public void shouldGetThePatientsAppointmentsInBlocksStartingInTheRange() throws Exception {
+		Patient patient = Context.getPatientService().getPatient(1);
+		
+		List<SurgicalAppointment> all = surgicalAppointmentDao.getSurgicalAppointmentsForPatient(patient, null, null);
+		assertEquals(6, all.size());
+		
+		List<SurgicalAppointment> inRange = surgicalAppointmentDao.getSurgicalAppointmentsForPatient(patient,
+		    simpleDateFormat.parse("2017-04-24 00:00:00"), simpleDateFormat.parse("2017-04-24 23:59:59"));
+		assertEquals(6, inRange.size());
+		
+		List<SurgicalAppointment> later = surgicalAppointmentDao.getSurgicalAppointmentsForPatient(patient,
+		    simpleDateFormat.parse("2017-04-25 00:00:00"), null);
+		assertEquals(0, later.size());
+	}
+	
+	@Test
+	public void shouldGetNoAppointmentsForAPatientWithoutAny() throws Exception {
+		Patient other = Context.getPatientService().getPatient(2);
+		assertEquals(0, surgicalAppointmentDao.getSurgicalAppointmentsForPatient(other, null, null).size());
+	}
 }

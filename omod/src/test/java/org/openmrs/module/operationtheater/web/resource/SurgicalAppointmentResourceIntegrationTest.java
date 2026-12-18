@@ -17,156 +17,187 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 public class SurgicalAppointmentResourceIntegrationTest extends MainResourceControllerTest {
-	
+
 	@Override
 	public String getURI() {
 		return "surgicalAppointment";
 	}
-	
+
 	@Override
 	public String getUuid() {
 		return "5580cddd-1111-66c8-8d3a-96dc33d109f1";
 	}
-	
+
 	@Override
 	public long getAllCount() {
 		return 0;
 	}
-	
+
 	@Rule
 	public final ExpectedException exception = ExpectedException.none();
-	
+
 	@Before
 	public void init() throws Exception {
 		executeDataSet("SurgicalAppointments.xml");
 	}
-	
+
 	@Test
 	public void shouldSaveTheValidSurgicalAppointment() throws Exception {
 		String json = "{\"patient\": {\"id\": 1}, \"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"},"
-		        + " \"status\": \"Scheduled\", \"sortWeight\": 0, \"notes\": \"need more assistants\"}";
+				+ " \"status\": \"Scheduled\", \"sortWeight\": 0, \"notes\": \"need more assistants\"}";
 		SimpleObject post = new ObjectMapper().readValue(json, SimpleObject.class);
 		SimpleObject surgicalAppointment = deserialize(handle(newPostRequest(getURI(), post)));
-		
+
 		assertNotNull(surgicalAppointment);
 		assertNotNull(surgicalAppointment.get("id"));
 		assertEquals("Scheduled", surgicalAppointment.get("status"));
 		assertEquals("need more assistants", surgicalAppointment.get("notes"));
 	}
-	
+
 	@Test
 	public void shouldSaveTheValidSurgicalAppointmentWithAttributes() throws Exception {
 		String json = "{\"patient\": {\"id\": 1}, \"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\" },"
-		        + " \"status\": \"Scheduled\", \"sortWeight\": 0, \"notes\": \"need more assistants\""
-		        + ", \"surgicalAppointmentAttributes\": [{\"value\": \"Surgery on left leg\", \"surgicalAppointmentAttributeType\": {\"id\": 1}}] }";
+				+ " \"status\": \"Scheduled\", \"sortWeight\": 0, \"notes\": \"need more assistants\""
+				+ ", \"surgicalAppointmentAttributes\": [{\"value\": \"Surgery on left leg\", \"surgicalAppointmentAttributeType\": {\"id\": 1}}] }";
 		SimpleObject post = new ObjectMapper().readValue(json, SimpleObject.class);
 		SimpleObject surgicalAppointment = deserialize(handle(newPostRequest(getURI(), post)));
-		
+
 		assertNotNull(surgicalAppointment);
 		assertNotNull(surgicalAppointment.get("id"));
 		assertEquals("Scheduled", surgicalAppointment.get("status"));
 		assertEquals("need more assistants", surgicalAppointment.get("notes"));
-		
+
 		java.util.List surgicalAppointmentAttributes = surgicalAppointment.get("surgicalAppointmentAttributes");
 		LinkedHashMap<String, Object> surgicalAppointmentAttribute = (LinkedHashMap<String, Object>) surgicalAppointmentAttributes
-		        .get(0);
+				.get(0);
 		assertNotNull(surgicalAppointmentAttribute.get("id"));
 		assertEquals("Surgery on left leg", surgicalAppointmentAttribute.get("value"));
 	}
-	
+
 	@Test
 	public void shouldUpdateTheSurgicalAppointment() throws Exception {
 		String json = "{\"id\": \"1\", \"uuid\": \"5580cddd-1111-66c8-8d3a-96dc33d109f1\", \"patient\": {\"id\": 1},"
-		        + " \"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"}, "
-		        + "\"actualStartDatetime\": \"2017-05-11T10:20:00.000\", \"actualEndDatetime\": \"2017-05-11T11:30:00.000\","
-		        + " \"status\": \"Completed\", \"sortWeight\": 0, \"notes\": \"need more assistants\"}";
+				+ " \"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"}, "
+				+ "\"actualStartDatetime\": \"2017-05-11T10:20:00.000\", \"actualEndDatetime\": \"2017-05-11T11:30:00.000\","
+				+ " \"status\": \"Completed\", \"sortWeight\": 0, \"notes\": \"need more assistants\"}";
 		SimpleObject post = new ObjectMapper().readValue(json, SimpleObject.class);
 		SimpleObject surgicalAppointment = deserialize(handle(newPostRequest(getURI() + "/" + getUuid(), post)));
 		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
-		
+
 		assertNotNull(surgicalAppointment);
 		assertNotNull(surgicalAppointment.get("id"));
 		assertEquals("1", surgicalAppointment.get("id").toString());
 		assertEquals("5580cddd-1111-66c8-8d3a-96dc33d109f1", surgicalAppointment.get("uuid"));
-		
+
 		assertEquals(simpleDateFormat.parse("2017-05-11T10:20:00.000"),
-		    simpleDateFormat.parse(surgicalAppointment.get("actualStartDatetime")));
+				simpleDateFormat.parse(surgicalAppointment.get("actualStartDatetime")));
 		assertEquals(simpleDateFormat.parse("2017-05-11T11:30:00.000"),
-		    simpleDateFormat.parse(surgicalAppointment.get("actualEndDatetime")));
+				simpleDateFormat.parse(surgicalAppointment.get("actualEndDatetime")));
 		assertEquals("Completed", surgicalAppointment.get("status"));
 		assertEquals("need more assistants", surgicalAppointment.get("notes"));
 	}
-	
+
 	@Test
 	public void shouldAddNewAttributesToExistingSurgicalAppointment() throws Exception {
 		String json = "{\"id\": \"1\", \"uuid\": \"5580cddd-1111-66c8-8d3a-96dc33d109f1\", \"patient\": {\"id\": 1},"
-		        + " \"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"}, "
-		        + "\"actualStartDatetime\": \"2017-05-11T10:20:00.000\", \"actualEndDatetime\": \"2017-05-11T11:30:00.000\","
-		        + " \"status\": \"Completed\", \"notes\": \"need more assistants\""
-		        + ", \"surgicalAppointmentAttributes\": [{\"value\": \"Surgery on left leg\", \"surgicalAppointmentAttributeType\": {\"id\": 1}}]"
-		        + "}";
+				+ " \"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"}, "
+				+ "\"actualStartDatetime\": \"2017-05-11T10:20:00.000\", \"actualEndDatetime\": \"2017-05-11T11:30:00.000\","
+				+ " \"status\": \"Completed\", \"notes\": \"need more assistants\""
+				+ ", \"surgicalAppointmentAttributes\": [{\"value\": \"Surgery on left leg\", \"surgicalAppointmentAttributeType\": {\"id\": 1}}]"
+				+ "}";
 		SimpleObject post = new ObjectMapper().readValue(json, SimpleObject.class);
 		SimpleObject surgicalAppointment = deserialize(handle(newPostRequest(getURI() + "/" + getUuid(), post)));
 		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
-		
+
 		assertNotNull(surgicalAppointment);
 		assertNotNull(surgicalAppointment.get("id"));
 		assertEquals("1", surgicalAppointment.get("id").toString());
 		assertEquals("5580cddd-1111-66c8-8d3a-96dc33d109f1", surgicalAppointment.get("uuid"));
 		assertEquals(simpleDateFormat.parse("2017-05-11T10:20:00.000"),
-		    simpleDateFormat.parse(surgicalAppointment.get("actualStartDatetime")));
+				simpleDateFormat.parse(surgicalAppointment.get("actualStartDatetime")));
 		assertEquals(simpleDateFormat.parse("2017-05-11T11:30:00.000"),
-		    simpleDateFormat.parse(surgicalAppointment.get("actualEndDatetime")));
+				simpleDateFormat.parse(surgicalAppointment.get("actualEndDatetime")));
 		assertEquals("Completed", surgicalAppointment.get("status"));
 		assertEquals("need more assistants", surgicalAppointment.get("notes"));
-		
+
 		java.util.List surgicalAppointmentAttributes = surgicalAppointment.get("surgicalAppointmentAttributes");
 		LinkedHashMap<String, Object> surgicalAppointmentAttribute = (LinkedHashMap<String, Object>) surgicalAppointmentAttributes
-		        .get(0);
+				.get(0);
 		assertNotNull(surgicalAppointmentAttribute.get("id"));
 		assertEquals("Surgery on left leg", surgicalAppointmentAttribute.get("value"));
 	}
-	
+
 	@Test
 	public void shouldUpdateTheSurgicalAppointmentWithTheAttributes() throws Exception {
 		String json = "{\"id\": \"1\", \"uuid\": \"5580cddd-1111-66c8-8d3a-96dc33d109f1\", \"patient\": {\"id\": 1}, "
-		        + "\"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"}, "
-		        + "\"actualStartDatetime\": \"2017-05-11T10:20:00.000\", \"actualEndDatetime\": \"2017-05-11T11:30:00.000\","
-		        + " \"status\": \"Scheduled\", \"notes\": \"need more assistants\""
-		        + ", \"surgicalAppointmentAttributes\": [{\"id\": 1, \"uuid\": \"5580cddd-1111-66c8-8d3a-96dc33d10000\", \"value\": \"Surgery on left leg\", \"surgicalAppointmentAttributeType\": {\"id\": 1}}]"
-		        + "}";
+				+ "\"surgicalBlock\": { \"id\": 1, \"uuid\": \"5580cddd-c290-66c8-8d3a-96dc33d109f1\"}, "
+				+ "\"actualStartDatetime\": \"2017-05-11T10:20:00.000\", \"actualEndDatetime\": \"2017-05-11T11:30:00.000\","
+				+ " \"status\": \"Scheduled\", \"notes\": \"need more assistants\""
+				+ ", \"surgicalAppointmentAttributes\": [{\"id\": 1, \"uuid\": \"5580cddd-1111-66c8-8d3a-96dc33d10000\", \"value\": \"Surgery on left leg\", \"surgicalAppointmentAttributeType\": {\"id\": 1}}]"
+				+ "}";
 		SimpleObject post = new ObjectMapper().readValue(json, SimpleObject.class);
 		SimpleObject surgicalAppointment = deserialize(handle(newPostRequest(getURI() + "/" + getUuid(), post)));
 		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
-		
+
 		assertNotNull(surgicalAppointment);
 		assertNotNull(surgicalAppointment.get("id"));
 		assertEquals("1", surgicalAppointment.get("id").toString());
 		assertEquals("5580cddd-1111-66c8-8d3a-96dc33d109f1", surgicalAppointment.get("uuid"));
 		assertEquals(simpleDateFormat.parse("2017-05-11T10:20:00.000"),
-		    simpleDateFormat.parse(surgicalAppointment.get("actualStartDatetime")));
+				simpleDateFormat.parse(surgicalAppointment.get("actualStartDatetime")));
 		assertEquals(simpleDateFormat.parse("2017-05-11T11:30:00.000"),
-		    simpleDateFormat.parse(surgicalAppointment.get("actualEndDatetime")));
+				simpleDateFormat.parse(surgicalAppointment.get("actualEndDatetime")));
 		assertEquals("Scheduled", surgicalAppointment.get("status"));
 		assertEquals("need more assistants", surgicalAppointment.get("notes"));
-		
+
 		java.util.List surgicalAppointmentAttributes = surgicalAppointment.get("surgicalAppointmentAttributes");
 		LinkedHashMap<String, Object> surgicalAppointmentAttribute = (LinkedHashMap<String, Object>) surgicalAppointmentAttributes
-		        .get(0);
+				.get(0);
 		assertNotNull(surgicalAppointmentAttribute.get("id"));
 		assertEquals(1, surgicalAppointmentAttribute.get("id"));
 		assertEquals("Surgery on left leg", surgicalAppointmentAttribute.get("value"));
 	}
-	
+
 	@Test
 	public void shouldGetBedNumberAndBedLocationAsNullForPatientHavingNoBedAssignment() throws Exception {
-		MockHttpServletRequest request = request(RequestMethod.GET, getURI() + "/" + "5580cddd-1111-66c8-8d3a-96dc33d112f2");
+		MockHttpServletRequest request = request(RequestMethod.GET,
+				getURI() + "/" + "5580cddd-1111-66c8-8d3a-96dc33d112f2");
 		request.setParameter("v", "full");
 		SimpleObject surgicalAppointment = deserialize(handle(request));
-		
+
 		assertNotNull(surgicalAppointment);
 		LinkedHashMap<String, Object> surgicalAppointmentValues = (LinkedHashMap<String, Object>) surgicalAppointment;
 		assertEquals("123", surgicalAppointmentValues.get("bedNumber"));
 		assertEquals("Ward", surgicalAppointmentValues.get("bedLocation"));
+	}
+
+	@Test
+	public void shouldFindThePatientsAppointmentsWithTheirBlocks() throws Exception {
+		MockHttpServletRequest request = request(RequestMethod.GET, getURI());
+		request.setParameter("patient", "2b597be0-83c7-4f1d-b3d2-1d61ab128762");
+		request.setParameter("v", "custom:(uuid,status,surgicalBlock:(uuid,startDatetime))");
+		List<Object> results = (List<Object>) deserialize(handle(request)).get("results");
+
+		assertEquals(1, results.size());
+		LinkedHashMap<String, Object> appointment = (LinkedHashMap<String, Object>) results.get(0);
+		assertEquals("5580cddd-1111-66c8-8d3a-96dc33d109f1", appointment.get("uuid"));
+		assertEquals("5580cddd-c290-66c8-8d3a-96dc33d109f1",
+				((LinkedHashMap<String, Object>) appointment.get("surgicalBlock")).get("uuid"));
+	}
+
+	@Test
+	public void shouldFindOnlyTheAppointmentsInBlocksStartingInTheRange() throws Exception {
+		MockHttpServletRequest request = request(RequestMethod.GET, getURI());
+		request.setParameter("patient", "2b597be0-83c7-4f1d-b3d2-1d61ab128762");
+		request.setParameter("startDatetime", "2017-06-01T00:00:00.000");
+		request.setParameter("endDatetime", "2017-06-30T23:59:59.000");
+		assertEquals(0, ((List<Object>) deserialize(handle(request)).get("results")).size());
+	}
+
+	@Test
+	public void shouldFindNothingForAnUnknownPatient() throws Exception {
+		MockHttpServletRequest request = request(RequestMethod.GET, getURI());
+		request.setParameter("patient", "no-such-patient");
+		assertEquals(0, ((List<Object>) deserialize(handle(request)).get("results")).size());
 	}
 }
