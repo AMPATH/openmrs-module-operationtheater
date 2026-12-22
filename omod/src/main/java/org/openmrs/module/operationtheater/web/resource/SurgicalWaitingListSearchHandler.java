@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 
 /**
- * The waiting list: GET surgicalAppointment?waitingList=true returns the requests not yet placed in a block, oldest
- * first.
+ * The waiting list: GET surgicalAppointment?waitingList=true returns the requests not yet placed in
+ * a block, oldest first.
  */
 @Component
 public class SurgicalWaitingListSearchHandler implements SearchHandler {

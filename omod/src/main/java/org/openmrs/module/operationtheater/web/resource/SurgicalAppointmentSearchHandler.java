@@ -25,30 +25,29 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Finds a patient's surgical appointments: GET
- * surgicalAppointment?patient=uuid, optionally bounded by the block's start
- * with startDatetime and endDatetime, in the format the surgical block search
+ * Finds a patient's surgical appointments: GET surgicalAppointment?patient=uuid, optionally bounded
+ * by the block's start with startDatetime and endDatetime, in the format the surgical block search
  * uses.
  */
 @Component
 public class SurgicalAppointmentSearchHandler implements SearchHandler {
-
+	
 	private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSS";
-
+	
 	@Autowired
 	@Qualifier("surgicalAppointmentService")
 	SurgicalAppointmentService surgicalAppointmentService;
-
+	
 	private final SearchConfig searchConfig = new SearchConfig("surgicalAppointmentsForPatient",
-			RestConstants.VERSION_1 + "/surgicalAppointment", Arrays.asList("1.10.*  - 9.*"),
-			new SearchQuery.Builder("Allows you to find a patient's surgical appointments, earliest block first")
-					.withRequiredParameters("patient").withOptionalParameters("startDatetime", "endDatetime").build());
-
+	        RestConstants.VERSION_1 + "/surgicalAppointment", Arrays.asList("1.10.*  - 9.*"),
+	        new SearchQuery.Builder("Allows you to find a patient's surgical appointments, earliest block first")
+	                .withRequiredParameters("patient").withOptionalParameters("startDatetime", "endDatetime").build());
+	
 	@Override
 	public SearchConfig getSearchConfig() {
 		return searchConfig;
 	}
-
+	
 	@Override
 	public PageableResult search(RequestContext requestContext) throws ResponseException {
 		String patientUuid = requestContext.getRequest().getParameter("patient");
@@ -58,18 +57,18 @@ public class SurgicalAppointmentSearchHandler implements SearchHandler {
 		}
 		Date from = parse(requestContext.getRequest().getParameter("startDatetime"));
 		Date to = parse(requestContext.getRequest().getParameter("endDatetime"));
-		List<SurgicalAppointment> results = surgicalAppointmentService.getSurgicalAppointmentsForPatient(patient, from,
-				to);
+		List<SurgicalAppointment> results = surgicalAppointmentService.getSurgicalAppointmentsForPatient(patient, from, to);
 		return new NeedsPaging<>(results, requestContext);
 	}
-
+	
 	private static Date parse(String value) {
 		if (value == null || value.isEmpty()) {
 			return null;
 		}
 		try {
 			return new SimpleDateFormat(DATE_FORMAT).parse(value);
-		} catch (ParseException e) {
+		}
+		catch (ParseException e) {
 			throw new InvalidSearchException("Dates must be in the format " + DATE_FORMAT + ": " + value);
 		}
 	}

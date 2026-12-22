@@ -54,9 +54,9 @@ public class SurgicalAppointmentDao {
 		FlushMode mode = session.getHibernateFlushMode();
 		session.setHibernateFlushMode(FlushMode.MANUAL);
 		try {
-			return (Object[]) session
-			        .createQuery("select a.status, b.uuid, a.actualStartDatetime, a.actualEndDatetime, a.notes, "
-			                + "a.sortWeight, a.voided from SurgicalAppointment a left join a.surgicalBlock b where a.id = :id")
+			return (Object[]) session.createQuery(
+			    "select a.status, b.uuid, a.actualStartDatetime, a.actualEndDatetime, a.notes, "
+			            + "a.sortWeight, a.voided from SurgicalAppointment a left join a.surgicalBlock b where a.id = :id")
 			        .setParameter("id", id).uniqueResult();
 		}
 		finally {
@@ -174,7 +174,9 @@ public class SurgicalAppointmentDao {
 		return criteria.list();
 	}
 	
-	/** Appointments with no block that are requested (or have no status), not voided, oldest first. */
+	/**
+	 * Appointments with no block that are requested (or have no status), not voided, oldest first.
+	 */
 	public List<SurgicalAppointment> getWaitingList() {
 		Criteria criteria = sessionFactory.getCurrentSession().createCriteria(SurgicalAppointment.class,
 		    "surgicalAppointment");

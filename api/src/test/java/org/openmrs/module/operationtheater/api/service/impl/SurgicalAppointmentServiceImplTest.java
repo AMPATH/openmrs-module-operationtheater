@@ -86,6 +86,8 @@ public class SurgicalAppointmentServiceImplTest {
 		surgicalAppointment.setActualEndDatetime(simpleDateFormat.parse("2017-06-06 10:00:00"));
 		surgicalAppointment.setPatient(new Patient());
 		surgicalAppointment.setId(1);
+		// actual times are only allowed on an appointment scheduled in a block
+		surgicalAppointment.setSurgicalBlock(new SurgicalBlock());
 		
 		when(surgicalAppointmentDao.getOverlappingActualTimeEntriesForAppointment(surgicalAppointment))
 		        .thenReturn(Arrays.asList(surgicalAppointment));

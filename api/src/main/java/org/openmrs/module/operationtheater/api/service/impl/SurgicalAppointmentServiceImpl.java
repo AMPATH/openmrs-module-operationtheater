@@ -95,14 +95,14 @@ public class SurgicalAppointmentServiceImpl extends BaseOpenmrsService implement
 	}
 	
 	/**
-	 * An appointment with no block is a request on the waiting list: it can only be requested or cancelled, and has no
-	 * actual times.
+	 * An appointment with no block is a request on the waiting list: it can only be requested or
+	 * cancelled, and has no actual times.
 	 */
 	private void validateRequest(SurgicalAppointment request) {
 		String status = request.getStatus();
 		if (status != null && !"REQUESTED".equalsIgnoreCase(status) && !"CANCELLED".equalsIgnoreCase(status)) {
-			throw new ValidationException("An appointment without a surgical block must be REQUESTED or CANCELLED, not "
-			        + status);
+			throw new ValidationException(
+			        "An appointment without a surgical block must be REQUESTED or CANCELLED, not " + status);
 		}
 		if (request.getActualStartDatetime() != null || request.getActualEndDatetime() != null) {
 			throw new ValidationException("An appointment without a surgical block can't have actual times");
